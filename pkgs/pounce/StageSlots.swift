@@ -5,14 +5,10 @@ import Foundation
 // Which items the tile strip holds, and — just as much the point — WHERE each
 // one sits.
 //
-// The strip used to be `visible.prefix(7)`: the same ranking as the list,
-// re-derived on every summon. That made it two things at once and neither
-// well. It duplicated the list's own head, and because it moved with the list
-// it could not be navigated blind — the tile in position three was whatever
-// scored third this second.
-//
 // A strip and a list are answers to different questions, so they are ranked by
-// different numbers now:
+// different numbers. A strip that took the list's own head would duplicate it,
+// and could not be navigated blind — the tile in position three would be
+// whatever scored third this second.
 //
 //   The LIST is live. It ranks on the full frecency score (`long + 15·short`),
 //   so this afternoon's burst floats to the top where you can see it, and it

@@ -41,11 +41,9 @@ import AppKit
 //      the highlight interpolates from a 130pt square to a full-width bar
 //      instead of cutting.
 //
-// Compact mode is deliberately NOT staged at all. `hideEmptyList` means "an
-// empty query shows nothing", and a tile strip is emphatically something — the
-// two are answers to the same question and the narrower one wins. The gate is
-// in `DaemonState.load`, which leaves `stageTiles` at 0 and `stageGlance` nil
-// there, so ↓ reveals the plain list exactly as it always has.
+// Compact mode (`hideEmptyList`) is deliberately NOT staged. The gate, and why
+// the narrower answer wins, is in `DaemonState.load`, which leaves `stageTiles`
+// at 0 and `stageGlance` nil there, so ↓ reveals the plain list.
 
 enum StageLayout {
     static var tileHeight: CGFloat { pt(80) }
@@ -55,7 +53,7 @@ enum StageLayout {
     // Counted by ContentView.contentHeight, which sizes the window
     // arithmetically — this and the frame below must stay one number.
     static var stripHeight: CGFloat { tileHeight + stripVPadding * 2 }
-    // The bottom info-card row (what the glance line grew into — see below).
+    // The bottom info-card row (InfoCards, below).
     static var cardsHeight: CGFloat { pt(52) }
     static var cardSpacing: CGFloat { pt(8) }
     // A tile is as wide as its title needs, capped — past the cap the title
@@ -143,11 +141,9 @@ struct StageStrip: View {
     let onPick: (Int) -> Void
 
     var body: some View {
-        // Horizontal overflow, not a shared column width. Tiles are sized by
-        // their own title (StageTile), so nothing here measures anything and no
-        // two tiles have to agree; a strip longer than the window scrolls, and
-        // the reader keeps the selected tile in view. The height stays the one
-        // arithmetic constant — width is the only dimension that flows.
+        // Tiles size to their own titles (StageLayout), so an overflow scrolls
+        // and the reader keeps the selected tile in view. Height stays the one
+        // arithmetic constant.
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: StageLayout.tileSpacing) {
@@ -169,11 +165,9 @@ struct StageStrip: View {
     }
 }
 
-// One tile: the item's own icon over its own name, sized to the name. No
-// `maxWidth: .infinity` — that shared-width strip is what made five tiles eat
-// the window's width each. A tile is as wide as its title (capped at
-// StageLayout.tileMaxWidth, min StageLayout.tileMinWidth) so short names read
-// tight and long ones scroll the strip instead of truncating every neighbour.
+// One tile: the item's own icon over its own name, as wide as the name needs
+// within StageLayout's min and max. Never `maxWidth: .infinity`: a shared-width
+// strip lets five tiles take the window's width each.
 struct StageTile: View {
     let item: PounceItem
     // Position in the strip, drawn as its ⌘-digit — see below.
@@ -256,9 +250,8 @@ struct StageTile: View {
 
 // MARK: - The bottom info cards
 
-// The glance line's data, drawn the way the sketch wanted it: CARDS along the
-// bottom, one per fact, instead of a quiet line the eye has to hunt for at the
-// top. Same value, same snapshotting rules — still built ONCE per summon in
+// The glance's data as CARDS along the bottom, one per fact, rather than a
+// quiet line the eye has to hunt for. Built ONCE per summon in
 // DaemonState.load, never per render.
 //
 // **A card draws when it has something to say.** That is the rule the row is
@@ -306,15 +299,14 @@ struct InfoCards: View {
     }
 }
 
-// One card: a small caps label over the value. The clipboard card flexes to
-// take the remaining width (it's the one worth reading); the date card sizes
-// to its own text unless it's alone.
+// One card: a small caps label over the value. A card flexes to take the
+// remaining width unless `flexible` is false, which only NEXT sets, and only
+// beside the clipboard card: that one is worth reading, so it gets the room.
 struct InfoCard: View {
     let label: String
     let icon: String
     let value: String
-    // A keycap on the trailing edge, for the one card you can act on. nil — every
-    // other card — draws exactly what it always did.
+    // A keycap on the trailing edge, for the one card you can act on (NEXT's ⇥).
     var key: String? = nil
     var flexible: Bool = true
 

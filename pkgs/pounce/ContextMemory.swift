@@ -8,16 +8,16 @@ import Foundation
 // this word mean to you". Neither can answer "what do you reach for FROM HERE",
 // and that question has an answer: the thing you press ⌘Space for over Ghostty
 // at ten in the morning is reliably not the thing you press it for over Mail on
-// a Sunday evening. That signal is sitting on the summon path already —
+// a Sunday evening. That signal is sitting on the summon path already:
 // `ItemContext.current` reads the frontmost app and the WM workspace, and the
-// clock is free — and until now nothing was listening to it.
+// clock is free.
 //
 // Four facets, derived per summon:
 //
 //     app:<bundle id>   the frontmost app you pressed the key over
 //     ws:<name>         the workspace/page in front (only when a `pages.mruFile`
 //                       is configured — otherwise there is nothing to read)
-//     hour:<bucket>     which quarter of the day, in `hourBucket`-hour blocks
+//     hour:<bucket>     which sixth of the day, in `hourBucket`-hour blocks
 //     day:wd | day:we   weekday or weekend
 //
 // Deliberately COARSE. An hour-of-day facet with 24 values needs 24× the
@@ -234,10 +234,7 @@ final class ContextMemory {
     //
     // Computed ONCE per summon in DaemonState.load and then read as a dictionary
     // lookup per item inside the scoring pass — the same contract QueryMemory's
-    // `boosts` has, and for the same reason: that pass already fuzzy-matches
-    // every title, alias, subtitle and settings keyword on every keystroke.
-    // Context does not change while a window is open, so recomputing it per
-    // query would be work for an answer that cannot have changed.
+    // `boosts` has; the call site says why.
     //
     // Walks the BASELINE's keys rather than the union of the facets' keys, so
     // every item is judged by the same rule and one facet's cap cannot decide
